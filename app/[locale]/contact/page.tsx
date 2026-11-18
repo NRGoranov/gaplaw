@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   firm,
@@ -9,7 +10,7 @@ import {
   getStreetAddress,
   getTeam,
 } from '@/lib/content';
-import { getUi, isLocale, type Locale } from '@/lib/i18n';
+import { getUi, isLocale, localizePath, type Locale } from '@/lib/i18n';
 
 export function generateMetadata({
   params,
@@ -36,6 +37,15 @@ export default function ContactPage({ params }: { params: { locale: string } }) 
         <p className="text-sm uppercase tracking-wide text-accent-dark">{t.contact}</p>
         <h1>{t.contactUs}</h1>
         <p className="mt-4 max-w-3xl text-text-muted">{getMeetingNote(locale)}</p>
+        <p className="mt-4 max-w-3xl text-sm text-text-muted">
+          {t.contactBoundary}{' '}
+          <Link
+            href={localizePath(locale, '/privacy')}
+            className="text-primary-dark underline-offset-2 hover:underline"
+          >
+            {t.privacy}
+          </Link>.
+        </p>
         <div className="mt-6 grid gap-6 md:grid-cols-3">
           <div>
             <p className="text-xs uppercase tracking-wide text-text-secondary">{t.phone}</p>

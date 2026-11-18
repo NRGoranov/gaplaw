@@ -18,21 +18,10 @@ interface PaletteContextValue {
 }
 
 const PaletteContext = createContext<PaletteContextValue | undefined>(undefined);
-const STORAGE_KEY = 'gaplaw-palette';
 
 export const PaletteProvider = ({ children }: { children: React.ReactNode }) => {
   const defaultPalette = getDefaultPalette();
   const [paletteId, setPaletteId] = useState<PaletteId>(defaultPalette.id);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const storedPalette = window.localStorage.getItem(STORAGE_KEY) as PaletteId | null;
-    if (storedPalette) {
-      setPaletteId(storedPalette);
-    } else {
-      setPaletteId(defaultPalette.id);
-    }
-  }, [defaultPalette.id]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -40,9 +29,6 @@ export const PaletteProvider = ({ children }: { children: React.ReactNode }) => 
     Object.entries(palette.cssVars).forEach(([key, value]) => {
       document.documentElement.style.setProperty(key, value);
     });
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(STORAGE_KEY, palette.id);
-    }
   }, [paletteId]);
 
   const handleSetPalette = useCallback((id: PaletteId) => {

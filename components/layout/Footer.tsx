@@ -72,6 +72,14 @@ export const Footer = ({ locale }: FooterProps) => {
 
       <div className="border-t border-white/10 bg-surface/80 py-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
+          <nav className="flex gap-4" aria-label={t.legalNotice}>
+            <Link href={localizePath(locale, '/legal')} className="hover:text-primary-dark">
+              {t.legalNotice}
+            </Link>
+            <Link href={localizePath(locale, '/privacy')} className="hover:text-primary-dark">
+              {t.privacy}
+            </Link>
+          </nav>
           <p>
             {t.createdBy}{' '}
             <a

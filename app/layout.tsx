@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { Cormorant_Garamond, Source_Sans_3 } from 'next/font/google';
 import './globals.css';
 import { ViewTransitions } from '@/components/layout/ViewTransitions';
@@ -29,8 +30,14 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = headers().get('x-locale') === 'en' ? 'en' : 'bg';
+
   return (
-    <html className={`${sourceSans.variable} ${cormorant.variable}`} suppressHydrationWarning>
+    <html
+      lang={lang}
+      className={`${sourceSans.variable} ${cormorant.variable}`}
+      suppressHydrationWarning
+    >
       <body className="bg-background font-sans text-text-primary antialiased">
         <PaletteProvider>
           <ViewTransitions />

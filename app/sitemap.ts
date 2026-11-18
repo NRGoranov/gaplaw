@@ -4,7 +4,7 @@ import { locales } from '@/lib/i18n';
 const baseUrl = 'https://gaplaw.eu';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ['', '/about', '/services', '/insights', '/contact'];
+  const paths = ['', '/about', '/services', '/insights', '/contact', '/legal', '/privacy'];
 
   return locales.flatMap((locale) =>
     paths.map((path) => ({

@@ -1,7 +1,8 @@
 import nodemailer from 'nodemailer';
 import { NextResponse } from 'next/server';
-import { contactFormSchema } from '@/lib/validations';
+import { createContactSchema } from '@/lib/validations';
 import type { ContactFormValues } from '@/lib/validations';
+import type { Locale } from '@/lib/i18n';
 
 export const runtime = 'nodejs';
 
@@ -32,32 +33,95 @@ const transporter =
         : undefined,
   });
 
-const buildSummary = (values: ContactFormValues) => {
-  const phoneLine = values.phone ? `Телефон: ${values.phone}\n` : '';
-  return `Ново запитване от GAPLaw website
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_HITS = 5;
+const hits = new Map<string, number[]>();
 
-Име: ${values.name}
-Имейл: ${values.email}
-${phoneLine}Тема: ${values.subject}
+const oneLine = (value: string) => value.replace(/[\r\n]+/g, ' ').trim();
+
+const clientIp = (request: Request) => {
+  const forwarded = request.headers.get('x-forwarded-for');
+  return forwarded?.split(',')[0]?.trim() || 'local';
+};
+
+const isLimited = (ip: string) => {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((stamp) => now - stamp < WINDOW_MS);
+  if (recent.length >= MAX_HITS) {
+    hits.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  return false;
+};
+
+const originAllowed = (request: Request) => {
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === request.headers.get('host');
+  } catch {
+    return false;
+  }
+};
+
+const buildSummary = (values: ContactFormValues) => {
+  const phoneLine = values.phone ? `Телефон: ${oneLine(values.phone)}\n` : '';
+  return `Това е запитване през публичния сайт. Мандат не е приет и проверка за конфликт не е правена.
+
+Име: ${oneLine(values.name)}
+Имейл: ${oneLine(values.email)}
+${phoneLine}Тема: ${oneLine(values.subject)}
+Език на формата: ${values.locale ?? 'bg'}
 
 Съобщение:
 ${values.message}
 `;
 };
 
-const buildHtmlSummary = (values: ContactFormValues) => `
-  <p><strong>Име:</strong> ${values.name}</p>
-  <p><strong>Имейл:</strong> ${values.email}</p>
-  ${values.phone ? `<p><strong>Телефон:</strong> ${values.phone}</p>` : ''}
-  <p><strong>Тема:</strong> ${values.subject}</p>
-  <p><strong>Съобщение:</strong></p>
-  <p>${values.message.replace(/\n/g, '<br />')}</p>
-`;
+const acknowledgement = (locale: Locale) =>
+  locale === 'en'
+    ? `We received your message on the website of Goranova & Hristova – Alitchkova Law Firm.
+
+It does not create a mandate and it is not a conflict check. If the firm can assist, it will reply to this address. Do not send documents or case facts until the firm has accepted the matter.
+
+Goranova & Hristova – Alitchkova Law Firm
+office@gaplaw.eu`
+    : `Получихме съобщението ви през сайта на Адвокатско дружество Горанова и Христова-Аличкова.
+
+То не създава договор за правна помощ и не е проверка за конфликт на интереси. Ако дружеството може да съдейства, ще отговори на този адрес. Не изпращайте документи или факти по казус, докато мандатът не бъде приет.
+
+Адвокатско дружество Горанова и Христова-Аличкова
+office@gaplaw.eu`;
 
 export async function POST(request: Request) {
+  const length = Number(request.headers.get('content-length') ?? 0);
+  if (length > 32_000) {
+    return NextResponse.json({ error: 'Съобщението е твърде дълго.' }, { status: 413 });
+  }
+
+  if (!originAllowed(request)) {
+    return NextResponse.json({ error: 'Заявката е отказана.' }, { status: 403 });
+  }
+
+  if (isLimited(clientIp(request))) {
+    return NextResponse.json(
+      { error: 'Твърде много опити. Изчакайте и опитайте отново.' },
+      { status: 429 },
+    );
+  }
+
   try {
-    const data = await request.json();
-    const result = contactFormSchema.safeParse(data);
+    const data: unknown = await request.json();
+    const localeHint =
+      typeof data === 'object' &&
+      data !== null &&
+      'locale' in data &&
+      (data.locale === 'bg' || data.locale === 'en')
+        ? data.locale
+        : 'bg';
+    const result = createContactSchema(localeHint).safeParse(data);
 
     if (!result.success) {
       return NextResponse.json(
@@ -73,34 +137,30 @@ export async function POST(request: Request) {
       );
     }
 
-    const summaryText = buildSummary(result.data);
-    const summaryHtml = buildHtmlSummary(result.data);
+    const locale: Locale = result.data.locale ?? localeHint;
+    const subject = oneLine(result.data.subject).slice(0, 150);
 
     await transporter.sendMail({
       from: fromAddress,
       to: recipientAddress,
-      replyTo: result.data.email,
-      subject: `Ново запитване: ${result.data.subject}`,
-      text: summaryText,
-      html: summaryHtml,
+      replyTo: oneLine(result.data.email),
+      subject: `Ново запитване: ${subject}`,
+      text: buildSummary(result.data),
     });
 
     await transporter.sendMail({
       from: fromAddress,
-      to: result.data.email,
-      subject: `Копие от вашето запитване: ${result.data.subject}`,
-      text: `Благодарим ви за интереса към GAPLaw.\n\nЕто копие от изпратеното съобщение:\n\n${summaryText}\n---\nАдвокатско дружество Горанова и Христова-Аличкова`,
-      html: `
-        <p>Благодарим ви за интереса към GAPLaw. Ето копие от изпратеното съобщение:</p>
-        ${summaryHtml}
-        <p>---<br/>Адвокатско дружество Горанова и Христова-Аличкова</p>
-      `,
+      to: oneLine(result.data.email),
+      subject: locale === 'en' ? 'Your message was received' : 'Получено запитване',
+      text: acknowledgement(locale),
     });
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Contact form error', error);
+    console.error(
+      'Contact form error',
+      error instanceof Error ? error.message : 'unknown',
+    );
     return NextResponse.json({ error: 'Възникна грешка' }, { status: 500 });
   }
 }
-

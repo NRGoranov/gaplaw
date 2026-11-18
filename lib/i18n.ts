@@ -31,6 +31,10 @@ export const ui = {
     downloadPdfArrow: 'Изтеглете PDF →',
     allRights: 'Всички права запазени.',
     createdBy: 'Създадено от',
+    legalNotice: 'Правна информация',
+    privacy: 'Лични данни',
+    contactBoundary:
+      'Съобщение до дружеството не създава договор за правна помощ и не е адвокатска тайна, докато мандатът не бъде приет. Не изпращайте документи или факти по казус преди това.',
     lawFirmSubtitle: 'Адвокатско дружество',
     menu: 'Меню',
     newsIntro: 'Новини на Адвокатско дружество Горанова и Христова-Аличкова.',
@@ -69,6 +73,10 @@ export const ui = {
     downloadPdfArrow: 'Download PDF →',
     allRights: 'All rights reserved.',
     createdBy: 'Created by',
+    legalNotice: 'Legal notice',
+    privacy: 'Personal data',
+    contactBoundary:
+      'A message to the firm does not create a mandate and is not attorney-client correspondence until the firm accepts the matter. Do not send documents or case facts before then.',
     lawFirmSubtitle: 'Law Firm',
     menu: 'Menu',
     newsIntro: 'News from Goranova & Hristova – Alitchkova Law Firm.',
