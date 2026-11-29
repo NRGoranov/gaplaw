@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-export const ScrollToTop = () => {
+export const ScrollToTop = ({ label }: { label: string }) => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -21,8 +21,8 @@ export const ScrollToTop = () => {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className="fixed bottom-10 right-6 z-30 rounded-full bg-primary p-3 text-primary-dark shadow-luxury transition hover:-translate-y-1 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
-      aria-label="Върни се в началото"
+      className="fixed bottom-10 right-6 z-30 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-primary p-3 text-primary-ink shadow-luxury transition hover:bg-primary-hover"
+      aria-label={label}
     >
       ↑
     </button>

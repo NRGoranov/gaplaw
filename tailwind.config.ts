@@ -28,6 +28,7 @@ const config: Config = {
           DEFAULT: 'var(--color-primary)',
           light: 'var(--color-primary-light)',
           dark: 'var(--color-primary-dark)',
+          ink: 'var(--color-primary-ink)',
           hover: 'var(--color-primary-hover)',
           subtle: 'var(--color-primary-subtle)',
         },
@@ -76,7 +77,7 @@ const config: Config = {
         '2xl': '1.5rem',
       },
       animation: {
-        'fade-up': 'fadeUp 0.8s ease-out forwards',
+        'fade-up': 'fadeUp 200ms ease-out forwards',
         float: 'float 6s ease-in-out infinite',
         shimmer: 'shimmer 1.8s linear infinite',
       },

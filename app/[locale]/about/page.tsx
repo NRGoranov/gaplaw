@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { TeamMember } from '@/components/ui/TeamMember';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
-import { getFirmName, getHomeIntro, getTeam } from '@/lib/content';
+import { getAboutTeaser, getFirmName, getHomeIntro, getTeam } from '@/lib/content';
 import { getUi, isLocale, type Locale } from '@/lib/i18n';
+import { pageMeta } from '@/lib/seo';
 
 export function generateMetadata({
   params,
@@ -13,10 +14,7 @@ export function generateMetadata({
   if (!isLocale(params.locale)) return {};
   const locale = params.locale as Locale;
   const t = getUi(locale);
-  return {
-    title: t.about,
-    description: `${t.about} — ${getFirmName(locale)}`,
-  };
+  return pageMeta(locale, '/about', `${t.about} — ${getFirmName(locale)}`, getAboutTeaser(locale));
 }
 
 export default function AboutPage({ params }: { params: { locale: string } }) {
@@ -42,8 +40,8 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
           <h2>{t.founders}</h2>
         </div>
         <div className="grid gap-8 lg:grid-cols-2">
-          {getTeam(locale).map((member, index) => (
-            <AnimatedSection key={member.name} delay={index * 120}>
+          {getTeam(locale).map((member) => (
+            <AnimatedSection key={member.name}>
               <TeamMember
                 name={member.name}
                 role={member.role}

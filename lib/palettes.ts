@@ -91,6 +91,7 @@ const palettes: Record<PaletteId, ColorPalette> = {
       '--color-primary': '#CBE2FE',
       '--color-primary-light': '#e0eefe',
       '--color-primary-dark': '#2f6bb5',
+      '--color-primary-ink': '#24588f',
       '--color-primary-hover': '#b5d6fc',
       '--color-primary-subtle': '#eaf3fe',
       '--color-accent': '#6b4a36',

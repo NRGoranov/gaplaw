@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getServices } from '@/lib/content';
+import { getFirmName, getServices } from '@/lib/content';
 import { getUi, isLocale, type Locale } from '@/lib/i18n';
+import { pageMeta } from '@/lib/seo';
 
 export function generateMetadata({
   params,
@@ -11,10 +12,7 @@ export function generateMetadata({
   if (!isLocale(params.locale)) return {};
   const locale = params.locale as Locale;
   const t = getUi(locale);
-  return {
-    title: t.services,
-    description: t.servicesIntro,
-  };
+  return pageMeta(locale, '/services', `${t.services} — ${getFirmName(locale)}`, t.servicesIntro);
 }
 
 export default function ServicesPage({ params }: { params: { locale: string } }) {

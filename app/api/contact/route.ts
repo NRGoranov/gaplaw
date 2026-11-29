@@ -35,17 +35,37 @@ const transporter =
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_HITS = 5;
+const GLOBAL_MAX = 30;
+const MAX_BODY = 32_000;
 const hits = new Map<string, number[]>();
+let globalWindowStart = 0;
+let globalCount = 0;
 
 const oneLine = (value: string) => value.replace(/[\r\n]+/g, ' ').trim();
 
 const clientIp = (request: Request) => {
   const forwarded = request.headers.get('x-forwarded-for');
-  return forwarded?.split(',')[0]?.trim() || 'local';
+  const first = forwarded?.split(',')[0]?.trim() ?? '';
+  return first.length > 0 && first.length <= 64 ? first : 'local';
 };
 
+const pruneHits = (now: number) => {
+  for (const [key, stamps] of hits) {
+    const recent = stamps.filter((stamp) => now - stamp < WINDOW_MS);
+    if (recent.length === 0) hits.delete(key);
+    else hits.set(key, recent);
+  }
+};
+
+// shortcut: ceiling is per process, move it to a shared store if more than one server accepts the form
 const isLimited = (ip: string) => {
   const now = Date.now();
+  if (now - globalWindowStart >= WINDOW_MS) {
+    globalWindowStart = now;
+    globalCount = 0;
+    pruneHits(now);
+  }
+  if (globalCount >= GLOBAL_MAX) return true;
   const recent = (hits.get(ip) ?? []).filter((stamp) => now - stamp < WINDOW_MS);
   if (recent.length >= MAX_HITS) {
     hits.set(ip, recent);
@@ -53,7 +73,32 @@ const isLimited = (ip: string) => {
   }
   recent.push(now);
   hits.set(ip, recent);
+  globalCount += 1;
   return false;
+};
+
+const readBody = async (request: Request) => {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(body);
 };
 
 const originAllowed = (request: Request) => {
@@ -96,24 +141,22 @@ office@gaplaw.eu`
 office@gaplaw.eu`;
 
 export async function POST(request: Request) {
-  const length = Number(request.headers.get('content-length') ?? 0);
-  if (length > 32_000) {
-    return NextResponse.json({ error: 'Съобщението е твърде дълго.' }, { status: 413 });
-  }
-
   if (!originAllowed(request)) {
     return NextResponse.json({ error: 'Заявката е отказана.' }, { status: 403 });
   }
 
-  if (isLimited(clientIp(request))) {
-    return NextResponse.json(
-      { error: 'Твърде много опити. Изчакайте и опитайте отново.' },
-      { status: 429 },
-    );
-  }
-
   try {
-    const data: unknown = await request.json();
+    const raw = await readBody(request);
+    if (raw === null) {
+      return NextResponse.json({ error: 'Съобщението е твърде дълго.' }, { status: 413 });
+    }
+
+    let data: unknown;
+    try {
+      data = JSON.parse(raw) as unknown;
+    } catch {
+      return NextResponse.json({ error: 'Невалидни данни' }, { status: 400 });
+    }
     const localeHint =
       typeof data === 'object' &&
       data !== null &&
@@ -127,6 +170,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: 'Невалидни данни', issues: result.error.flatten().fieldErrors },
         { status: 400 },
+      );
+    }
+
+    if (isLimited(clientIp(request))) {
+      return NextResponse.json(
+        { error: 'Твърде много опити. Изчакайте и опитайте отново.' },
+        { status: 429 },
       );
     }
 
@@ -148,12 +198,19 @@ export async function POST(request: Request) {
       text: buildSummary(result.data),
     });
 
-    await transporter.sendMail({
-      from: fromAddress,
-      to: oneLine(result.data.email),
-      subject: locale === 'en' ? 'Your message was received' : 'Получено запитване',
-      text: acknowledgement(locale),
-    });
+    try {
+      await transporter.sendMail({
+        from: fromAddress,
+        to: oneLine(result.data.email),
+        subject: locale === 'en' ? 'Your message was received' : 'Получено запитване',
+        text: acknowledgement(locale),
+      });
+    } catch (error) {
+      console.error(
+        'Contact receipt error',
+        error instanceof Error ? error.message : 'unknown',
+      );
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

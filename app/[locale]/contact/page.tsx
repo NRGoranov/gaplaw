@@ -11,6 +11,7 @@ import {
   getTeam,
 } from '@/lib/content';
 import { getUi, isLocale, localizePath, type Locale } from '@/lib/i18n';
+import { pageMeta } from '@/lib/seo';
 
 export function generateMetadata({
   params,
@@ -20,10 +21,7 @@ export function generateMetadata({
   if (!isLocale(params.locale)) return {};
   const locale = params.locale as Locale;
   const t = getUi(locale);
-  return {
-    title: t.contact,
-    description: `${t.contactUs} — ${getFirmName(locale)}`,
-  };
+  return pageMeta(locale, '/contact', `${t.contact} — ${getFirmName(locale)}`, getMeetingNote(locale));
 }
 
 export default function ContactPage({ params }: { params: { locale: string } }) {

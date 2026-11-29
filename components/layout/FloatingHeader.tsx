@@ -46,7 +46,7 @@ export const FloatingHeader = ({ locale }: FloatingHeaderProps) => {
             <Link
               key={item.href}
               href={item.href}
-              className={`transition ${
+              className={`inline-flex min-h-11 items-center px-2 transition ${
                 isActive(item.href)
                   ? 'text-primary-dark'
                   : 'text-text-muted hover:text-text-primary'
@@ -61,7 +61,7 @@ export const FloatingHeader = ({ locale }: FloatingHeaderProps) => {
           <LanguageSwitcher locale={locale} />
           <Link
             href={localizePath(locale, '/contact')}
-            className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-dark shadow-luxury transition hover:-translate-y-0.5 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
+            className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-ink shadow-luxury transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
           >
             {t.contactUs}
           </Link>
@@ -71,8 +71,9 @@ export const FloatingHeader = ({ locale }: FloatingHeaderProps) => {
           <LanguageSwitcher locale={locale} />
           <button
             type="button"
-            className="relative z-50 flex flex-col gap-1.5"
+            className="relative z-50 inline-flex min-h-11 min-w-11 flex-col items-center justify-center gap-1.5"
             aria-label={t.menu}
+            aria-expanded={isOpen}
             onClick={() => setIsOpen((prev) => !prev)}
           >
             <span
@@ -94,13 +95,8 @@ export const FloatingHeader = ({ locale }: FloatingHeaderProps) => {
         </div>
       </div>
 
-      <div
-        className={`fixed inset-x-4 top-24 rounded-3xl border border-white/10 bg-surface-elevated/95 p-6 shadow-luxury-lg backdrop-blur-lg transition lg:hidden ${
-          isOpen
-            ? 'pointer-events-auto translate-y-0 opacity-100'
-            : 'pointer-events-none -translate-y-4 opacity-0'
-        }`}
-      >
+      {isOpen ? (
+      <div className="fixed inset-x-4 top-24 rounded-3xl border border-white/10 bg-surface-elevated/95 p-6 shadow-luxury-lg backdrop-blur-lg lg:hidden">
         <nav className="flex flex-col gap-3 text-lg font-medium text-text-primary">
           {navItems.map((item) => (
             <Link
@@ -120,12 +116,13 @@ export const FloatingHeader = ({ locale }: FloatingHeaderProps) => {
         <div className="mt-6">
           <Link
             href={localizePath(locale, '/contact')}
-            className="block rounded-full bg-primary px-4 py-3 text-center text-sm font-semibold text-primary-dark shadow-luxury transition hover:-translate-y-0.5 hover:bg-primary-hover"
+            className="block min-h-11 rounded-full bg-primary px-4 py-3 text-center text-sm font-semibold text-primary-ink shadow-luxury transition hover:bg-primary-hover"
           >
             {t.bookConsultation}
           </Link>
         </div>
       </div>
+      ) : null}
     </header>
   );
 };

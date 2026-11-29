@@ -13,7 +13,7 @@ export default function NotFound() {
       <div className="flex gap-4">
         <Link
           href={localizePath(locale, '/')}
-          className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-dark shadow-luxury"
+          className="inline-flex min-h-11 items-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-ink shadow-luxury"
         >
           {t.home}
         </Link>

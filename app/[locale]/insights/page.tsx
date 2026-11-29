@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getInsights } from '@/lib/content';
+import { getFirmName, getInsights } from '@/lib/content';
 import { InsightCard } from '@/components/ui/InsightCard';
 import { getUi, isLocale, type Locale } from '@/lib/i18n';
+import { pageMeta } from '@/lib/seo';
 
 export function generateMetadata({
   params,
@@ -12,10 +13,7 @@ export function generateMetadata({
   if (!isLocale(params.locale)) return {};
   const locale = params.locale as Locale;
   const t = getUi(locale);
-  return {
-    title: t.news,
-    description: t.newsIntro,
-  };
+  return pageMeta(locale, '/insights', `${t.news} — ${getFirmName(locale)}`, t.newsIntro);
 }
 
 export default function InsightsPage({ params }: { params: { locale: string } }) {

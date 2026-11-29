@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { ServiceCard } from '@/components/ui/ServiceCard';
@@ -12,7 +13,13 @@ import {
   getInsights,
 } from '@/lib/content';
 import { getUi, isLocale, localizePath, type Locale } from '@/lib/i18n';
+import { pageMeta } from '@/lib/seo';
 import { notFound } from 'next/navigation';
+
+export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+  if (!isLocale(params.locale)) return {};
+  return pageMeta(params.locale, '/', getFirmName(params.locale), getHomeIntro(params.locale)[0]);
+}
 
 export default function Home({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
@@ -36,7 +43,7 @@ export default function Home({ params }: { params: { locale: string } }) {
           <div className="flex flex-wrap gap-4">
             <Link
               href={localizePath(locale, '/contact')}
-              className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-dark shadow-luxury transition hover:-translate-y-1 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
+              className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-ink shadow-luxury transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
             >
               {t.contactUs}
             </Link>
@@ -65,9 +72,9 @@ export default function Home({ params }: { params: { locale: string } }) {
           </Link>
         </div>
         <div className="grid gap-6 md:grid-cols-3">
-          {getFeaturedServices(locale).map((service, index) => (
-            <AnimatedSection key={service.title} delay={index * 100}>
-              <ServiceCard {...service} icon={null} />
+          {getFeaturedServices(locale).map((service) => (
+            <AnimatedSection key={service.title}>
+              <ServiceCard {...service} locale={locale} icon={null} />
             </AnimatedSection>
           ))}
         </div>
@@ -105,7 +112,7 @@ export default function Home({ params }: { params: { locale: string } }) {
           </ul>
           <Link
             href={localizePath(locale, '/contact')}
-            className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-dark shadow-luxury hover:-translate-y-0.5"
+            className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-ink shadow-luxury "
           >
             {t.toContacts}
           </Link>
@@ -126,8 +133,8 @@ export default function Home({ params }: { params: { locale: string } }) {
           </Link>
         </div>
         <div className="grid gap-6 md:grid-cols-3">
-          {featuredInsights.map((insight, index) => (
-            <AnimatedSection key={insight.slug} delay={index * 100}>
+          {featuredInsights.map((insight) => (
+            <AnimatedSection key={insight.slug}>
               <InsightCard insight={insight} locale={locale} />
             </AnimatedSection>
           ))}

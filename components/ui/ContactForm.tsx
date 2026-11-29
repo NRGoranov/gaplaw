@@ -92,7 +92,7 @@ export const ContactForm = ({ locale }: { locale: Locale }) => {
           type="text"
           autoComplete="name"
           {...register('name')}
-          className="w-full rounded-2xl border border-white/20 bg-background-light px-4 py-3 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-2xl border border-white/20 bg-background-light px-4 py-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
           aria-invalid={Boolean(errors.name)}
         />
         {errors.name && <p className="text-sm text-error">{errors.name.message}</p>}
@@ -108,7 +108,7 @@ export const ContactForm = ({ locale }: { locale: Locale }) => {
             type="email"
             autoComplete="email"
             {...register('email')}
-            className="w-full rounded-2xl border border-white/20 bg-background-light px-4 py-3 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-2xl border border-white/20 bg-background-light px-4 py-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
             aria-invalid={Boolean(errors.email)}
           />
           {errors.email && <p className="text-sm text-error">{errors.email.message}</p>}
@@ -122,7 +122,7 @@ export const ContactForm = ({ locale }: { locale: Locale }) => {
             type="tel"
             autoComplete="tel"
             {...register('phone')}
-            className="w-full rounded-2xl border border-white/20 bg-background-light px-4 py-3 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-2xl border border-white/20 bg-background-light px-4 py-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
             aria-invalid={Boolean(errors.phone)}
           />
           {errors.phone && <p className="text-sm text-error">{errors.phone.message}</p>}
@@ -137,7 +137,7 @@ export const ContactForm = ({ locale }: { locale: Locale }) => {
           id="subject"
           type="text"
           {...register('subject')}
-          className="w-full rounded-2xl border border-white/20 bg-background-light px-4 py-3 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-2xl border border-white/20 bg-background-light px-4 py-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
           aria-invalid={Boolean(errors.subject)}
         />
         {errors.subject && <p className="text-sm text-error">{errors.subject.message}</p>}
@@ -151,7 +151,7 @@ export const ContactForm = ({ locale }: { locale: Locale }) => {
           id="message"
           rows={5}
           {...register('message')}
-          className="w-full rounded-2xl border border-white/20 bg-background-light px-4 py-3 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-2xl border border-white/20 bg-background-light px-4 py-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
           aria-invalid={Boolean(errors.message)}
         />
         {errors.message && <p className="text-sm text-error">{errors.message.message}</p>}
@@ -170,7 +170,7 @@ export const ContactForm = ({ locale }: { locale: Locale }) => {
 
       <button
         type="submit"
-        className="flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-dark shadow-luxury transition hover:-translate-y-0.5 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-not-allowed disabled:opacity-70"
+        className="flex min-h-11 w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-ink shadow-luxury transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark disabled:cursor-not-allowed disabled:opacity-70"
         disabled={isSubmitting}
       >
         {isSubmitting ? <LoadingSpinner /> : t.submit}

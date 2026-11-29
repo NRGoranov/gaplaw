@@ -26,10 +26,10 @@ export const TeamMember = ({
           <Image
             src={imageUrl}
             alt={imageAlt ?? name}
-            fill
-            className="object-cover object-top"
+            width={768}
+            height={1024}
+            className="absolute inset-0 h-full w-full object-cover object-top"
             sizes="(max-width: 768px) 100vw, 50vw"
-            priority
           />
         </div>
       ) : null}

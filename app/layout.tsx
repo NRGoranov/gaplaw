@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { Cormorant_Garamond, Source_Sans_3 } from 'next/font/google';
 import './globals.css';
-import { ViewTransitions } from '@/components/layout/ViewTransitions';
 import { PaletteProvider } from '@/components/providers/PaletteProvider';
 import { OrganizationSchema } from '@/components/SEO/OrganizationSchema';
 import { ScrollToTop } from '@/components/ui/ScrollToTop';
+import { firm } from '@/lib/content';
 
 const sourceSans = Source_Sans_3({
   subsets: ['latin', 'cyrillic'],
@@ -22,6 +22,11 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://gaplaw.eu'),
+  title: {
+    default: `${firm.shortName} | ${firm.names.bg}`,
+    template: '%s',
+  },
+  description: firm.footerBlurb.bg,
   icons: {
     icon: [{ url: '/logo_temp.png', type: 'image/png' }],
     apple: [{ url: '/logo_temp.png', type: 'image/png' }],
@@ -40,10 +45,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="bg-background font-sans text-text-primary antialiased">
         <PaletteProvider>
-          <ViewTransitions />
           <OrganizationSchema />
           {children}
-          <ScrollToTop />
+          <ScrollToTop label={lang === 'en' ? 'Back to top' : 'Върни се в началото'} />
         </PaletteProvider>
       </body>
     </html>

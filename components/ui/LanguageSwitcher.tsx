@@ -19,7 +19,7 @@ export const LanguageSwitcher = ({ locale }: LanguageSwitcherProps) => {
     >
       <Link
         href={switchLocalePath(pathname, 'bg')}
-        className={`rounded-full px-2.5 py-1 transition ${
+        className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 py-1 transition ${
           locale === 'bg' ? 'bg-surface text-accent-dark shadow-sm' : 'opacity-60 hover:opacity-100'
         }`}
         hrefLang="bg"
@@ -32,7 +32,7 @@ export const LanguageSwitcher = ({ locale }: LanguageSwitcherProps) => {
       </span>
       <Link
         href={switchLocalePath(pathname, 'en')}
-        className={`rounded-full px-2.5 py-1 transition ${
+        className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 py-1 transition ${
           locale === 'en' ? 'bg-surface text-accent-dark shadow-sm' : 'opacity-60 hover:opacity-100'
         }`}
         hrefLang="en"

@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getInsightBySlug, getInsights } from '@/lib/content';
+import { getFirmName, getInsightBySlug, getInsights } from '@/lib/content';
 import { getUi, isLocale, locales, type Locale } from '@/lib/i18n';
+import { pageMeta } from '@/lib/seo';
 
 interface InsightPageProps {
   params: { locale: string; slug: string };
 }
+
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   return locales.flatMap((locale) =>
@@ -14,15 +17,18 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: InsightPageProps): Promise<Metadata> {
+  if (!isLocale(params.locale)) return {};
   const insight = getInsightBySlug(params.slug);
   if (!insight) {
-    return { title: isLocale(params.locale) ? getUi(params.locale).news : 'News' };
+    return pageMeta(params.locale, '/insights', getUi(params.locale).news, getUi(params.locale).newsIntro);
   }
 
-  return {
-    title: insight.title,
-    description: insight.excerpt,
-  };
+  return pageMeta(
+    params.locale,
+    `/insights/${insight.slug}`,
+    `${insight.title} — ${getFirmName(params.locale)}`,
+    insight.excerpt,
+  );
 }
 
 export default function InsightPage({ params }: InsightPageProps) {
@@ -66,7 +72,7 @@ export default function InsightPage({ params }: InsightPageProps) {
           href={insight.pdfUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-dark shadow-luxury hover:-translate-y-0.5"
+          className="inline-flex min-h-11 items-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-ink shadow-luxury "
         >
           {t.downloadPdf}
         </a>

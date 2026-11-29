@@ -11,6 +11,7 @@
   --color-primary: #CBE2FE;
   --color-primary-light: #e0eefe;
   --color-primary-dark: #2f6bb5;
+  --color-primary-ink: #24588f;
   --color-primary-hover: #b5d6fc;
   --color-primary-subtle: #eaf3fe;
   --color-accent: #6b4a36;
@@ -44,6 +45,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -51,11 +53,17 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-sans);
   min-height: 100vh;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 3px;
 }
 
 body::selection {
   background: var(--color-primary-dark);
-  color: white;
+  color: var(--color-text-light);
 }
 
 ::-webkit-scrollbar {
@@ -138,7 +146,17 @@ p {
   line-height: 1.7;
 }
 
-.view-transition-fallback {
-  opacity: 0.98;
-  transition: opacity 250ms ease;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

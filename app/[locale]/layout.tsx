@@ -4,6 +4,8 @@ import { Footer } from '@/components/layout/Footer';
 import { HtmlLang } from '@/components/layout/HtmlLang';
 import { isLocale, locales, type Locale } from '@/lib/i18n';
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
