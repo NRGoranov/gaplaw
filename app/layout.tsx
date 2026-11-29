@@ -21,7 +21,7 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://gaplaw.eu'),
+  metadataBase: new URL('https://www.gaplaw.eu'),
   title: {
     default: `${firm.shortName} | ${firm.names.bg}`,
     template: '%s',

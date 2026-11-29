@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getInsights } from '@/lib/content';
 import { locales } from '@/lib/i18n';
 
-const baseUrl = 'https://gaplaw.eu';
+const baseUrl = 'https://www.gaplaw.eu';
 const paths = ['', '/about', '/services', '/insights', '/contact', '/legal', '/privacy'];
 
 export default function sitemap(): MetadataRoute.Sitemap {

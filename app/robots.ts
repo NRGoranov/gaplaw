@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/'],
       },
     ],
-    sitemap: 'https://gaplaw.eu/sitemap.xml',
+    sitemap: 'https://www.gaplaw.eu/sitemap.xml',
   };
 }
 

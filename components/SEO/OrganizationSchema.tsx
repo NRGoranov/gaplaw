@@ -6,8 +6,8 @@ export const OrganizationSchema = () => {
     '@type': 'LegalService',
     name: firm.names.bg,
     alternateName: firm.names.en,
-    url: 'https://gaplaw.eu',
-    logo: 'https://gaplaw.eu/logo_temp.png',
+    url: 'https://www.gaplaw.eu',
+    logo: 'https://www.gaplaw.eu/logo_temp.png',
     email: firm.email,
     telephone: firm.phone,
     address: {

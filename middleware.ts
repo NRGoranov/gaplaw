@@ -8,9 +8,13 @@ const staticPaths = new Set(['about', 'services', 'insights', 'contact', 'legal'
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Keep sitemap/robots/verification out of locale rewrites — GSC often fails when they pass through middleware.
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api') ||
+    pathname === '/sitemap.xml' ||
+    pathname === '/robots.txt' ||
+    /^\/google[\w-]+\.html$/i.test(pathname) ||
     pathname.includes('.') // static files
   ) {
     return NextResponse.next();
@@ -42,7 +46,9 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)'],
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|google[^/]+\\.html|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|map|txt|xml)$).*)',
+  ],
 };
 
 // Ensure locales are referenced for tree-shaking clarity
